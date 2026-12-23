@@ -133,7 +133,7 @@ class CardDatabase private constructor(
             val body = response.body?.string() ?: return null
             val gson = Gson()
 
-            try {
+            return try {
                 @Suppress("UNCHECKED_CAST")
                 val parsed = gson.fromJson(body, Map::class.java) as Map<String, Any>
                 val columns = parsed["columns"] as? List<String> ?: return null
@@ -238,7 +238,7 @@ class CardDatabase private constructor(
 
         private fun readIntArray(obj: JsonObject, key: String, size: Int): IntArray {
             val arr = obj.getAsJsonArray(key) ?: return IntArray(size)
-            return IntArray(size) { i -> arr.getOrNull(i)?.asInt ?: 0 }
+            return IntArray(size) { i -> if (i < arr.size()) arr.get(i)?.takeIf { !it.isJsonNull }?.asInt ?: 0 else 0 }
         }
     }
 
